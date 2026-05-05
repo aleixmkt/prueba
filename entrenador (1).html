@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutSala Pro — Panel Entrenador</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: #2a2f42;
+    --accent: #00c2ff;
+    --accent2: #7b5cfa;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --text: #e8eaf0;
+    --muted: #7a8099;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
+  .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .badge { background: var(--accent2); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+
+  nav { display: flex; gap: 8px; }
+  nav a { color: var(--muted); text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; transition: all 0.2s; }
+  nav a:hover { background: var(--surface2); color: var(--text); }
+  nav a.active { background: var(--accent2); color: white; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  h2 { font-size: 1.4rem; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  h3 { font-size: 1rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  input[type=number] { -moz-appearance: textfield; }
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer;
+    font-weight: 600; font-size: 0.9rem; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #0090c0); color: #000; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,194,255,0.3); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #16a34a; }
+  .btn-danger { background: var(--red); color: white; font-size: 0.8rem; padding: 6px 12px; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-secondary { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+  .btn-outline:hover { background: rgba(0,194,255,0.1); }
+
+  .tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 10px; margin-bottom: 24px; }
+  .tab { padding: 8px 20px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; color: var(--muted); transition: all 0.2s; border: none; background: none; }
+  .tab.active { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Plantilla jugadores */
+  .players-grid { display: flex; flex-direction: column; gap: 8px; }
+  .player-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 80px 80px;
+    gap: 8px; align-items: center;
+    background: var(--surface2); border-radius: 8px; padding: 8px 12px;
+  }
+  .player-num { color: var(--accent); font-weight: 700; font-size: 1rem; text-align: center; }
+  .player-del { justify-self: center; }
+
+  /* Stats partido */
+  .stat-counter {
+    background: var(--surface2); border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .stat-counter label { margin: 0; font-size: 0.78rem; text-align: center; }
+  .counter-controls { display: flex; align-items: center; gap: 8px; }
+  .counter-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer;
+    font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .counter-btn.minus { background: rgba(239,68,68,0.2); color: var(--red); }
+  .counter-btn.plus { background: rgba(34,197,94,0.2); color: var(--green); }
+  .counter-btn:hover { transform: scale(1.1); }
+  .counter-val { font-size: 1.6rem; font-weight: 700; min-width: 40px; text-align: center; }
+
+  /* Estadísticas individuales */
+  .player-stats-table { width: 100%; border-collapse: collapse; }
+  .player-stats-table th {
+    text-align: center; padding: 10px 6px; font-size: 0.75rem;
+    color: var(--muted); font-weight: 600; text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .player-stats-table td { padding: 8px 6px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .player-stats-table td:first-child { text-align: left; }
+  .player-stats-table input[type=number] { width: 52px; text-align: center; padding: 6px 4px; }
+  .player-stars { display: flex; gap: 2px; justify-content: center; }
+  .star { cursor: pointer; font-size: 1.1rem; color: var(--border); transition: color 0.1s; }
+  .star.active { color: var(--yellow); }
+
+  /* Lista partidos */
+  .match-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface2); border-radius: 8px; padding: 14px 16px;
+    margin-bottom: 8px; border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .match-item:hover { border-color: var(--accent); }
+  .match-score { font-size: 1.2rem; font-weight: 700; }
+  .match-vs { color: var(--muted); font-size: 0.8rem; }
+  .match-date { color: var(--muted); font-size: 0.82rem; }
+  .match-result { padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+  .result-w { background: rgba(34,197,94,0.15); color: var(--green); }
+  .result-d { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .result-l { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .section-intro { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
+
+  .tag { display: inline-flex; align-items: center; gap: 4px; background: rgba(0,194,255,0.1); color: var(--accent); border: 1px solid rgba(0,194,255,0.2); border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; }
+
+  .empty-state { text-align: center; padding: 48px; color: var(--muted); }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--green); color: white;
+    padding: 12px 20px; border-radius: 10px;
+    font-weight: 600; font-size: 0.9rem;
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.3s; z-index: 999;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.error { background: var(--red); }
+
+  .possession-slider { display: flex; flex-direction: column; gap: 8px; }
+  .possession-slider input[type=range] { accent-color: var(--accent); }
+  .poss-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+  .poss-value { text-align: center; font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    main { padding: 16px; }
+    header { padding: 12px 16px; }
+    nav a span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚽</div>
+    <span>FutSala Pro</span>
+    <span class="badge">ENTRENADOR</span>
+  </div>
+  <nav>
+    <a href="entrenador.html" class="active">📋 <span>Panel</span></a>
+    <a href="dashboard.html">📊 <span>Dashboard</span></a>
+  </nav>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('plantilla')">👥 Plantilla</button>
+    <button class="tab" onclick="showTab('partido')">⚽ Nuevo Partido</button>
+    <button class="tab" onclick="showTab('historial')">📅 Historial</button>
+  </div>
+
+  <!-- TAB PLANTILLA -->
+  <div id="tab-plantilla" class="tab-content active">
+    <div class="card">
+      <div class="card-header">
+        <h2>👥 Gestión de Plantilla</h2>
+        <button class="btn btn-primary" onclick="addPlayer()">+ Añadir Jugador</button>
+      </div>
+      <p class="section-intro">Gestiona tu plantilla aquí. Los jugadores añadidos aparecerán en el formulario de partido para rellenar estadísticas individuales.</p>
+      <div class="players-grid" id="players-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ Configuración del Equipo</h2>
+      <div class="grid-2">
+        <div>
+          <label>Nombre del equipo</label>
+          <input type="text" id="team-name" placeholder="Ej: Rayo Futsal" oninput="saveConfig()">
+        </div>
+        <div>
+          <label>Temporada</label>
+          <input type="text" id="team-season" placeholder="Ej: 2024/2025" oninput="saveConfig()">
+        </div>
+        <div>
+          <label>Liga / Competición</label>
+          <input type="text" id="team-league" placeholder="Ej: Liga Nacional" oninput="saveConfig()">
+        </div>
+        <div>
+          <label>Entrenador</label>
+          <input type="text" id="team-coach" placeholder="Tu nombre" oninput="saveConfig()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB PARTIDO -->
+  <div id="tab-partido" class="tab-content">
+    <div class="card">
+      <h2>📋 Datos del Partido</h2>
+      <div class="grid-3">
+        <div>
+          <label>Fecha</label>
+          <input type="date" id="match-date">
+        </div>
+        <div>
+          <label>Rival</label>
+          <input type="text" id="match-rival" placeholder="Nombre del rival">
+        </div>
+        <div>
+          <label>Tipo</label>
+          <select id="match-type">
+            <option>Liga</option>
+            <option>Copa</option>
+            <option>Amistoso</option>
+            <option>Play-off</option>
+          </select>
+        </div>
+        <div>
+          <label>Localía</label>
+          <select id="match-loc">
+            <option value="home">Local</option>
+            <option value="away">Visitante</option>
+          </select>
+        </div>
+        <div>
+          <label>Jornada</label>
+          <input type="number" id="match-jornada" placeholder="Nº jornada" min="1">
+        </div>
+        <div>
+          <label>Árbitro</label>
+          <input type="text" id="match-ref" placeholder="Nombre árbitro (opcional)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⚽ Estadísticas del Partido</h2>
+      <div style="display:grid; grid-template-columns: 1fr auto 1fr; gap:24px; align-items:start; margin-bottom:24px;">
+        <div>
+          <h3 style="color:var(--accent)">🏠 Mi Equipo</h3>
+          <div class="grid-4" id="team-stats-grid"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;padding-top:40px;">
+          <div style="font-size:2rem;font-weight:900;color:var(--border)">VS</div>
+        </div>
+        <div>
+          <h3 style="color:var(--red)">🔴 Rival</h3>
+          <div class="grid-4" id="rival-stats-grid"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <h3>⚡ Posesión del Balón</h3>
+      <div class="possession-slider" style="max-width:500px;margin:0 auto;">
+        <div class="poss-labels"><span style="color:var(--accent)" id="poss-my">50%</span><span>Posesión</span><span style="color:var(--red)" id="poss-rival">50%</span></div>
+        <input type="range" id="possession" min="0" max="100" value="50" oninput="updatePossession(this.value)">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>👤 Estadísticas Individuales</h2>
+      <p class="section-intro">Rellena las estadísticas de cada jugador que haya participado en el partido.</p>
+      <div style="overflow-x:auto;">
+        <table class="player-stats-table">
+          <thead>
+            <tr>
+              <th style="text-align:left">Jugador</th>
+              <th>Min</th>
+              <th>Goles</th>
+              <th>Asist.</th>
+              <th>Tiros</th>
+              <th>Faltas</th>
+              <th>Amarillas</th>
+              <th>Rojas</th>
+              <th>Valoración</th>
+            </tr>
+          </thead>
+          <tbody id="individual-stats"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📝 Notas del Partido</h2>
+      <div class="grid-2">
+        <div>
+          <label>Análisis general</label>
+          <textarea id="match-notes" placeholder="Resumen del partido, aspectos a mejorar..."></textarea>
+        </div>
+        <div>
+          <label>Jugador destacado (MVP)</label>
+          <select id="match-mvp">
+            <option value="">— Seleccionar —</option>
+          </select>
+          <div style="margin-top:12px;">
+            <label>Estado del partido</label>
+            <select id="match-mood">
+              <option value="muy_bien">😊 Muy bien</option>
+              <option value="bien">🙂 Bien</option>
+              <option value="regular">😐 Regular</option>
+              <option value="mal">😟 Mal</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:20px; display:flex; gap:12px; justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="clearMatch()">🗑 Limpiar</button>
+        <button class="btn btn-success" onclick="saveMatch()">💾 Guardar Partido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB HISTORIAL -->
+  <div id="tab-historial" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <h2>📅 Historial de Partidos</h2>
+        <button class="btn btn-danger" onclick="clearAll()">🗑 Borrar Todo</button>
+      </div>
+      <div id="match-history"></div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+let players = JSON.parse(localStorage.getItem('fs_players') || '[]');
+let matches = JSON.parse(localStorage.getItem('fs_matches') || '[]');
+let config = JSON.parse(localStorage.getItem('fs_config') || '{}');
+
+const teamStats = [
+  {id:'goals', label:'Goles', icon:'⚽'},
+  {id:'shots', label:'Tiros', icon:'🎯'},
+  {id:'shots_on', label:'A Puerta', icon:'🥅'},
+  {id:'fouls', label:'Faltas', icon:'🚫'},
+  {id:'corners', label:'Córners', icon:'🚩'},
+  {id:'yellows', label:'Amarillas', icon:'🟡'},
+  {id:'reds', label:'Rojas', icon:'🔴'},
+  {id:'saves', label:'Paradas', icon:'🧤'},
+];
+
+// ===== INIT =====
+function init() {
+  renderPlayers();
+  renderTeamStats();
+  renderIndividualStats();
+  renderHistory();
+  loadConfig();
+  setDefaultDate();
+  populateMVP();
+}
+
+function setDefaultDate() {
+  document.getElementById('match-date').value = new Date().toISOString().split('T')[0];
+}
+
+function loadConfig() {
+  if (config.name) document.getElementById('team-name').value = config.name;
+  if (config.season) document.getElementById('team-season').value = config.season;
+  if (config.league) document.getElementById('team-league').value = config.league;
+  if (config.coach) document.getElementById('team-coach').value = config.coach;
+}
+
+function saveConfig() {
+  config = {
+    name: document.getElementById('team-name').value,
+    season: document.getElementById('team-season').value,
+    league: document.getElementById('team-league').value,
+    coach: document.getElementById('team-coach').value,
+  };
+  localStorage.setItem('fs_config', JSON.stringify(config));
+}
+
+// ===== TABS =====
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['plantilla','partido','historial'][i] === name));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'partido') { renderIndividualStats(); populateMVP(); }
+  if (name === 'historial') renderHistory();
+}
+
+// ===== PLAYERS =====
+function addPlayer() {
+  const num = players.length ? Math.max(...players.map(p=>p.num||0))+1 : 1;
+  players.push({ id: Date.now(), num, name: '', pos: 'Ala' });
+  savePlayers();
+  renderPlayers();
+}
+
+function savePlayers() { localStorage.setItem('fs_players', JSON.stringify(players)); }
+
+function renderPlayers() {
+  const el = document.getElementById('players-list');
+  if (!players.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><p>No hay jugadores. Pulsa "Añadir Jugador".</p></div>`;
+    return;
+  }
+  el.innerHTML = players.map((p,i) => `
+    <div class="player-row">
+      <div class="player-num">#<input type="number" style="width:50px;padding:4px;text-align:center" value="${p.num||''}" oninput="players[${i}].num=+this.value;savePlayers()"></div>
+      <input type="text" value="${p.name}" placeholder="Nombre del jugador" oninput="players[${i}].name=this.value;savePlayers()">
+      <select oninput="players[${i}].pos=this.value;savePlayers()">
+        ${['Portero','Cierre','Ala','Pívot','Universal'].map(pos=>`<option ${p.pos===pos?'selected':''}>${pos}</option>`).join('')}
+      </select>
+      <button class="btn btn-danger player-del" onclick="removePlayer(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removePlayer(i) {
+  players.splice(i,1);
+  savePlayers();
+  renderPlayers();
+}
+
+// ===== TEAM STATS =====
+const statsState = { team:{}, rival:{} };
+teamStats.forEach(s => { statsState.team[s.id]=0; statsState.rival[s.id]=0; });
+
+function renderTeamStats() {
+  ['team','rival'].forEach(side => {
+    const el = document.getElementById(side === 'team' ? 'team-stats-grid' : 'rival-stats-grid');
+    el.innerHTML = teamStats.map(s => `
+      <div class="stat-counter">
+        <label>${s.icon}<br>${s.label}</label>
+        <div class="counter-controls">
+          <button class="counter-btn minus" onclick="updateStat('${side}','${s.id}',-1)">−</button>
+          <span class="counter-val" id="stat-${side}-${s.id}">0</span>
+          <button class="counter-btn plus" onclick="updateStat('${side}','${s.id}',1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  });
+}
+
+function updateStat(side, id, delta) {
+  statsState[side][id] = Math.max(0, (statsState[side][id]||0) + delta);
+  document.getElementById(`stat-${side}-${id}`).textContent = statsState[side][id];
+}
+
+function updatePossession(val) {
+  document.getElementById('poss-my').textContent = val + '%';
+  document.getElementById('poss-rival').textContent = (100-val) + '%';
+}
+
+// ===== INDIVIDUAL STATS =====
+function renderIndividualStats() {
+  const tbody = document.getElementById('individual-stats');
+  if (!players.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--muted)">Añade jugadores en la pestaña "Plantilla" primero.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = players.map((p,i) => `
+    <tr>
+      <td><span style="color:var(--accent);font-weight:700">#${p.num||'?'}</span> ${p.name||'Sin nombre'} <span style="color:var(--muted);font-size:0.75rem">${p.pos}</span></td>
+      <td><input type="number" id="ind-min-${i}" min="0" max="40" value="0" placeholder="0"></td>
+      <td><input type="number" id="ind-gol-${i}" min="0" value="0"></td>
+      <td><input type="number" id="ind-ast-${i}" min="0" value="0"></td>
+      <td><input type="number" id="ind-tir-${i}" min="0" value="0"></td>
+      <td><input type="number" id="ind-fal-${i}" min="0" value="0"></td>
+      <td><input type="number" id="ind-yel-${i}" min="0" max="2" value="0"></td>
+      <td><input type="number" id="ind-red-${i}" min="0" max="1" value="0"></td>
+      <td><div class="player-stars" id="stars-${i}">${[1,2,3,4,5].map(n=>`<span class="star" onclick="setStar(${i},${n})">★</span>`).join('')}</div></td>
+    </tr>
+  `).join('');
+}
+
+function setStar(playerIdx, rating) {
+  const stars = document.querySelectorAll(`#stars-${playerIdx} .star`);
+  stars.forEach((s,i) => s.classList.toggle('active', i < rating));
+  stars[0].dataset.rating = rating;
+}
+
+function getStarRating(playerIdx) {
+  const first = document.querySelector(`#stars-${playerIdx} .star`);
+  return first ? (+first.dataset.rating || 0) : 0;
+}
+
+function populateMVP() {
+  const sel = document.getElementById('match-mvp');
+  sel.innerHTML = '<option value="">— Seleccionar —</option>' +
+    players.map(p => `<option value="${p.id}">${p.name||'Sin nombre'} #${p.num||'?'}</option>`).join('');
+}
+
+// ===== SAVE MATCH =====
+function saveMatch() {
+  const rival = document.getElementById('match-rival').value.trim();
+  if (!rival) { showToast('Introduce el nombre del rival', true); return; }
+  const date = document.getElementById('match-date').value;
+  if (!date) { showToast('Selecciona la fecha', true); return; }
+
+  const indStats = players.map((p,i) => ({
+    playerId: p.id,
+    name: p.name,
+    num: p.num,
+    pos: p.pos,
+    min: +document.getElementById(`ind-min-${i}`)?.value||0,
+    goals: +document.getElementById(`ind-gol-${i}`)?.value||0,
+    assists: +document.getElementById(`ind-ast-${i}`)?.value||0,
+    shots: +document.getElementById(`ind-tir-${i}`)?.value||0,
+    fouls: +document.getElementById(`ind-fal-${i}`)?.value||0,
+    yellows: +document.getElementById(`ind-yel-${i}`)?.value||0,
+    reds: +document.getElementById(`ind-red-${i}`)?.value||0,
+    rating: getStarRating(i),
+  }));
+
+  const match = {
+    id: Date.now(),
+    date,
+    rival,
+    type: document.getElementById('match-type').value,
+    location: document.getElementById('match-loc').value,
+    jornada: document.getElementById('match-jornada').value,
+    ref: document.getElementById('match-ref').value,
+    notes: document.getElementById('match-notes').value,
+    mood: document.getElementById('match-mood').value,
+    mvpId: document.getElementById('match-mvp').value,
+    possession: document.getElementById('possession').value,
+    team: JSON.parse(JSON.stringify(statsState.team)),
+    rival_stats: JSON.parse(JSON.stringify(statsState.rival)),
+    players: indStats,
+  };
+
+  matches.unshift(match);
+  localStorage.setItem('fs_matches', JSON.stringify(matches));
+  showToast('✅ Partido guardado correctamente');
+  clearMatch();
+  showTab('historial');
+}
+
+function clearMatch() {
+  document.getElementById('match-rival').value='';
+  document.getElementById('match-notes').value='';
+  document.getElementById('possession').value=50;
+  updatePossession(50);
+  teamStats.forEach(s => {
+    statsState.team[s.id]=0; statsState.rival[s.id]=0;
+    const et = document.getElementById(`stat-team-${s.id}`);
+    const er = document.getElementById(`stat-rival-${s.id}`);
+    if(et) et.textContent='0';
+    if(er) er.textContent='0';
+  });
+  renderIndividualStats();
+}
+
+// ===== HISTORY =====
+function renderHistory() {
+  const el = document.getElementById('match-history');
+  if (!matches.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><p>No hay partidos guardados todavía.</p></div>`;
+    return;
+  }
+  el.innerHTML = matches.map((m,i) => {
+    const myGoals = m.team?.goals||0;
+    const rivalGoals = m.rival_stats?.goals||0;
+    const res = myGoals > rivalGoals ? 'w' : myGoals < rivalGoals ? 'l' : 'd';
+    const resLabel = {w:'Victoria',d:'Empate',l:'Derrota'}[res];
+    const resClass = {w:'result-w',d:'result-d',l:'result-l'}[res];
+    return `
+      <div class="match-item">
+        <div>
+          <div class="match-vs">${m.type} · Jornada ${m.jornada||'—'} · ${m.location==='home'?'🏠 Local':'✈️ Visitante'}</div>
+          <div style="font-size:1rem;font-weight:700;margin:4px 0">Mi Equipo <span class="match-score">${myGoals} – ${rivalGoals}</span> ${m.rival}</div>
+          <div class="match-date">📅 ${new Date(m.date).toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'})}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="match-result ${resClass}">${resLabel}</span>
+          <button class="btn btn-danger" onclick="deleteMatch(${i})">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteMatch(i) {
+  if (!confirm('¿Eliminar este partido?')) return;
+  matches.splice(i,1);
+  localStorage.setItem('fs_matches', JSON.stringify(matches));
+  renderHistory();
+}
+
+function clearAll() {
+  if (!confirm('¿Borrar TODOS los datos? Esta acción no se puede deshacer.')) return;
+  localStorage.clear();
+  players=[]; matches=[]; config={};
+  renderPlayers(); renderHistory();
+  showToast('Todos los datos borrados');
+}
+
+// ===== TOAST =====
+function showToast(msg, error=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (error?' error':'');
+  setTimeout(() => t.className='toast', 3000);
+}
+
+init();
+</script>
+</body>
+</html>
